@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deekshith Reddy Karmuru — Portfolio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0b0d12;
+  --surface:#13151f;
+  --border:rgba(255,255,255,0.07);
+  --accent:#f5c842;
+  --accent2:#ff7eb3;
+  --accent3:#7be8d8;
+  --accent4:#c4b5fd;
+  --accent5:#6fd399;
+  --text:#f0ede8;
+  --muted:rgba(255,255,255,0.42);
+}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;transition:background-color 0.7s;}
+
+/* ── Bold where necessary ── */
+.cred-title,.cred-label,.lc-title,.f-label,
+.port-logo,.home-eyebrow,.home-headline,
+.sec-title,.rtitle,.rperiod,.acard-lbl,
+.snum,.pname,.edu-deg,.contact-big,
+.clink-name,.avail-title,.avail-badge,
+.comp-tag,.lang-tag,.stag,.rpill,
+.tab-btn,.port-logout,.btn-y,.btn-g,.login-btn { font-weight:700; }
+.home-headline,.sec-title,.contact-big,.lc-title,.port-logo,.snum,.pname,.avail-title { font-weight:800; }
+.cred-value { font-weight:700; }
+
+/* ══════════ LAMP SCREEN ══════════ */
+#lampScreen{
+  position:fixed;inset:0;z-index:200;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:var(--bg);
+  overflow:hidden;
+}
+
+/* subtle noise grain */
+#lampScreen::after{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;opacity:0.4;
+}
+
+/* floor glow under lamp */
+.floor-glow{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:600px;height:220px;border-radius:50%;
+  background:radial-gradient(ellipse at center bottom,rgba(255,210,80,0) 0%,transparent 70%);
+  pointer-events:none;transition:background 0.7s;
+}
+[data-lit="true"] .floor-glow{
+  background:radial-gradient(ellipse at center bottom,rgba(255,210,80,0.3) 0%,rgba(255,180,60,0.08) 55%,transparent 75%);
+}
+
+/* wall glow */
+.wall-glow{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:700px;height:350px;border-radius:0 0 50% 50%;
+  pointer-events:none;transition:background 0.7s;
+  background:transparent;
+}
+[data-lit="true"] .wall-glow{
+  background:radial-gradient(ellipse at center top,rgba(255,220,100,0.12) 0%,transparent 65%);
+}
+
+/* ── lamp wrapper ── */
+.lamp-wrap{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;
+  cursor:pointer;user-select:none;z-index:10;
+}
+
+.lamp-halo{
+  position:absolute;top:-20px;
+  width:300px;height:300px;border-radius:50%;
+  background:transparent;pointer-events:none;
+  transition:background 0.7s;
+}
+[data-lit="true"] .lamp-halo{
+  background:radial-gradient(circle,rgba(255,220,100,0.55) 0%,rgba(255,180,60,0.15) 45%,transparent 72%);
+}
+
+.lamp-shade{
+  width:150px;height:75px;
+  background:linear-gradient(to bottom,#c5c5c5,#b0b0b0);
+  border-radius:80px 80px 10px 10px;
+  position:relative;z-index:5;
+  box-shadow:inset 0 -10px 22px rgba(0,0,0,0.3);
+  transition:background 0.5s,box-shadow 0.5s;
+}
+[data-lit="true"] .lamp-shade{
+  background:linear-gradient(to bottom,#fffce0,#fff3a0);
+  box-shadow:0 0 70px 35px rgba(255,220,90,0.6),inset 0 -10px 22px rgba(255,200,50,0.4);
+}
+
+.lamp-bulb{
+  position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);
+  width:14px;height:14px;border-radius:50%;
+  background:#bbb;transition:background 0.5s,box-shadow 0.5s;
+}
+[data-lit="true"] .lamp-bulb{
+  background:#fff9b0;box-shadow:0 0 16px 8px rgba(255,230,70,0.95);
+}
+
+.lamp-cord{width:2px;height:40px;background:#555;position:relative;}
+
+.lamp-pull{
+  width:8px;height:8px;border-radius:50%;
+  background:#888;box-shadow:0 2px 5px rgba(0,0,0,0.5);
+  transition:transform 0.15s;cursor:pointer;
+}
+.lamp-wrap:hover .lamp-pull{transform:scale(1.4);}
+
+.lamp-pole{
+  width:14px;height:140px;
+  background:linear-gradient(to right,#bbb,#888,#bbb);
+  border-radius:4px;margin-top:-2px;
+}
+
+.lamp-base{
+  width:100px;height:14px;
+  background:linear-gradient(to bottom,#aaa,#777);
+  border-radius:7px;margin-top:-2px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.55);
+}
+
+.lamp-hint{
+  position:absolute;bottom:-48px;
+  font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:rgba(255,255,255,0.22);
+  animation:hintBlink 2.2s ease-in-out infinite;
+}
+@keyframes hintBlink{0%,100%{opacity:0.3;}50%{opacity:1;}}
+[data-lit="true"] .lamp-hint{display:none;}
+
+/* ── login area (hidden until lamp on) ── */
+.login-reveal{
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  display:flex;align-items:center;justify-content:center;gap:36px;
+  padding:100px 60px 60px;
+  opacity:0;pointer-events:none;
+  transition:opacity 0s;
+}
+.login-reveal.show{
+  opacity:1;pointer-events:all;
+}
+
+/* credentials card */
+.cred-card{
+  width:280px;flex-shrink:0;
+  background:rgba(18,21,30,0.92);
+  border:1.5px solid rgba(245,200,66,0.25);
+  border-radius:24px;padding:28px;
+  backdrop-filter:blur(16px);
+  box-shadow:0 30px 60px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.03);
+}
+.cred-title{
+  font-size:0.68rem;font-weight:700;
+  letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:18px;
+  display:flex;align-items:center;gap:8px;
+}
+.cred-title::before{content:'🔑';}
+.cred-row{
+  display:flex;flex-direction:column;gap:4px;
+  padding:12px 14px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:12px;margin-bottom:10px;
+}
+.cred-row:last-child{margin-bottom:0;}
+.cred-label{font-size:0.65rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;font-family:Arial,sans-serif;}
+.cred-value{font-size:0.88rem;font-weight:700;color:var(--text);word-break:break-all;}
+
+/* lamp stays visible top-left area when lit */
+.lamp-wrap.lit-position{
+  position:absolute;
+  left:72px;top:50%;transform:translateY(-50%);
+  scale:0.72;transform-origin:top center;
+  transition:all 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* login card */
+.login-card{
+  width:320px;flex-shrink:0;
+  background:rgba(18,21,30,0.92);
+  border:1.5px solid var(--border);
+  border-radius:24px;padding:36px 30px;
+  backdrop-filter:blur(16px);
+  box-shadow:0 30px 70px rgba(0,0,0,0.65),0 0 0 1px rgba(255,255,255,0.03);
+}
+.lc-title{font-size:1.45rem;font-weight:800;letter-spacing:-0.01em;margin-bottom:5px;}
+.lc-title span{color:var(--accent);}
+.lc-sub{font-size:0.76rem;color:var(--muted);font-family:Arial,sans-serif;margin-bottom:24px;line-height:1.5;}
+.f-label{font-size:0.67rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;margin-top:16px;font-family:Arial,sans-serif;}
+.f-input{
+  width:100%;padding:12px 15px;
+  background:rgba(255,255,255,0.05);
+  border:1.5px solid rgba(255,255,255,0.09);
+  border-radius:12px;color:var(--text);
+  font-family:Arial,sans-serif;font-size:0.85rem;font-weight:600;
+  outline:none;transition:border-color 0.3s,background 0.3s;
+}
+.f-input:focus{border-color:var(--accent);background:rgba(245,200,66,0.05);}
+.f-input::placeholder{color:rgba(255,255,255,0.18);font-weight:400;}
+.login-btn{
+  width:100%;margin-top:22px;padding:13px;
+  background:var(--accent);color:#1a1200;
+  font-family:Arial,sans-serif;font-weight:800;font-size:0.9rem;
+  letter-spacing:0.04em;border:none;border-radius:13px;cursor:pointer;
+  transition:all 0.3s;
+}
+.login-btn:hover{background:#ffe070;transform:translateY(-2px);box-shadow:0 12px 28px rgba(245,200,66,0.3);}
+.login-err{font-size:0.74rem;color:var(--accent2);text-align:center;margin-top:10px;min-height:18px;font-family:Arial,sans-serif;}
+
+/* ══════════ PORTFOLIO ══════════ */
+#portfolio{
+  position:fixed;inset:0;display:flex;flex-direction:column;
+  background:var(--bg);opacity:0;pointer-events:none;z-index:100;overflow:hidden;
+}
+#portfolio.show{opacity:1;pointer-events:all;}
+
+/* stars */
+#portfolio::before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(1px 1px at 8% 18%,rgba(255,255,255,0.5) 0%,transparent 100%),
+    radial-gradient(1px 1px at 75% 8%,rgba(255,255,255,0.4) 0%,transparent 100%),
+    radial-gradient(1px 1px at 52% 72%,rgba(255,255,255,0.3) 0%,transparent 100%),
+    radial-gradient(1px 1px at 28% 55%,rgba(255,255,255,0.4) 0%,transparent 100%),
+    radial-gradient(2px 2px at 42% 12%,rgba(245,200,66,0.4) 0%,transparent 100%),
+    radial-gradient(2px 2px at 3% 42%,rgba(123,232,216,0.3) 0%,transparent 100%),
+    radial-gradient(1px 1px at 65% 88%,rgba(255,255,255,0.3) 0%,transparent 100%),
+    radial-gradient(1px 1px at 88% 45%,rgba(255,255,255,0.3) 0%,transparent 100%);
+}
+
+/* nav */
+.port-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:15px 48px;
+  background:rgba(11,13,18,0.82);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(16px);position:relative;z-index:10;flex-shrink:0;
+}
+.port-logo{font-size:1.25rem;font-weight:800;letter-spacing:-0.01em;}
+.port-logo span{color:var(--accent);}
+.port-tabs{display:flex;gap:6px;}
+.tab-btn{
+  padding:7px 17px;background:transparent;
+  border:1px solid var(--border);border-radius:100px;
+  color:var(--muted);font-family:Arial,sans-serif;
+  font-size:0.74rem;font-weight:700;cursor:pointer;
+  transition:all 0.3s;letter-spacing:0.04em;
+}
+.tab-btn:hover{color:var(--text);border-color:rgba(255,255,255,0.25);}
+.tab-btn.active{background:var(--accent);color:#1a1200;border-color:var(--accent);}
+.port-logout{
+  padding:7px 17px;background:rgba(255,126,179,0.1);
+  border:1px solid rgba(255,126,179,0.2);border-radius:100px;
+  color:var(--accent2);font-family:Arial,sans-serif;
+  font-size:0.74rem;font-weight:700;cursor:pointer;transition:all 0.3s;
+}
+.port-logout:hover{background:rgba(255,126,179,0.22);}
+
+/* pages */
+.port-page{flex:1;overflow-y:auto;display:none;flex-direction:column;position:relative;z-index:1;}
+.port-page.active{display:flex;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px;}
+
+/* ══ HOME ══ */
+.home-inner{flex:1;display:flex;align-items:center;gap:56px;padding:30px 70px;}
+
+.scene-wrap{position:relative;width:290px;height:290px;flex-shrink:0;}
+.orbit-ring{position:absolute;border-radius:50%;border:1.5px solid;top:50%;left:50%;animation:orbitSpin linear infinite;}
+.r1{width:260px;height:92px;margin:-46px 0 0 -130px;border-color:rgba(245,200,66,0.3);animation-duration:6s;}
+.r2{width:290px;height:112px;margin:-56px 0 0 -145px;border-color:rgba(123,232,216,0.18);animation-duration:9s;animation-direction:reverse;}
+@keyframes orbitSpin{from{transform:rotateX(72deg) rotateZ(0deg);}to{transform:rotateX(72deg) rotateZ(360deg);}}
+.avatar-float{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:195px;height:195px;animation:avatarBob 4s ease-in-out infinite;}
+@keyframes avatarBob{0%,100%{transform:translate(-50%,-50%) translateY(0) rotate(-1deg);}33%{transform:translate(-50%,-50%) translateY(-13px) rotate(2deg);}66%{transform:translate(-50%,-50%) translateY(-6px) rotate(-1deg);}}
+.fdot{position:absolute;border-radius:50%;animation:dotBob ease-in-out infinite;}
+@keyframes dotBob{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-10px) scale(0.88);}}
+
+.home-text{flex:1;}
+.home-eyebrow{font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent3);margin-bottom:13px;display:flex;align-items:center;gap:10px;}
+.home-eyebrow::before{content:'';width:22px;height:1px;background:var(--accent3);}
+.home-headline{font-size:clamp(2.3rem,4.2vw,3.3rem);font-weight:800;letter-spacing:-0.025em;line-height:1.06;margin-bottom:13px;}
+.home-headline span{color:var(--accent);}
+.home-sub{font-size:0.86rem;color:var(--muted);line-height:1.75;max-width:450px;margin-bottom:24px;font-family:Arial,sans-serif;font-weight:300;}
+.role-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px;}
+.rpill{font-size:0.69rem;font-weight:700;padding:6px 13px;border-radius:100px;letter-spacing:0.05em;cursor:pointer;transition:all 0.3s;border:1.5px solid;}
+.rpill:hover{transform:translateY(-3px) scale(1.05);}
+.rp1{background:rgba(245,200,66,0.1);border-color:rgba(245,200,66,0.35);color:var(--accent);}
+.rp2{background:rgba(123,232,216,0.1);border-color:rgba(123,232,216,0.3);color:var(--accent3);}
+.rp3{background:rgba(255,126,179,0.1);border-color:rgba(255,126,179,0.3);color:var(--accent2);}
+.rp4{background:rgba(196,181,253,0.1);border-color:rgba(196,181,253,0.3);color:var(--accent4);}
+.rp5{background:rgba(111,211,153,0.1);border-color:rgba(111,211,153,0.3);color:var(--accent5);}
+.home-btns{display:flex;gap:13px;}
+.btn-y{padding:12px 26px;background:var(--accent);color:#1a1200;font-family:Arial,sans-serif;font-weight:800;font-size:0.87rem;border:none;border-radius:13px;cursor:pointer;transition:all 0.3s;}
+.btn-y:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(245,200,66,0.3);}
+.btn-g{padding:12px 26px;background:transparent;color:var(--muted);font-family:Arial,sans-serif;font-weight:700;font-size:0.87rem;border:1.5px solid var(--border);border-radius:13px;cursor:pointer;transition:all 0.3s;}
+.btn-g:hover{border-color:rgba(255,255,255,0.28);color:var(--text);transform:translateY(-2px);}
+
+/* ══ EXPERIENCE ══ */
+.sec-pad{padding:34px 62px;flex:1;}
+.sec-title{font-size:1.9rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:4px;}
+.sec-sub{font-size:0.76rem;color:var(--muted);font-family:Arial,sans-serif;margin-bottom:28px;letter-spacing:0.05em;}
+.roles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;}
+.rcard{background:var(--surface);border:1.5px solid var(--border);border-radius:21px;padding:24px;transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);position:relative;overflow:hidden;}
+.rcard::after{content:'';position:absolute;top:-50px;right:-50px;width:130px;height:130px;border-radius:50%;opacity:0.06;transition:opacity 0.3s,transform 0.3s;}
+.rcard:hover{transform:translateY(-7px) scale(1.015);}
+.rcard:hover::after{opacity:0.15;transform:scale(1.2);}
+.rc1::after{background:var(--accent);}  .rc1:hover{box-shadow:0 20px 44px rgba(245,200,66,0.1); border-color:rgba(245,200,66,0.3);}
+.rc2::after{background:var(--accent3);} .rc2:hover{box-shadow:0 20px 44px rgba(123,232,216,0.1);border-color:rgba(123,232,216,0.3);}
+.rc3::after{background:var(--accent2);} .rc3:hover{box-shadow:0 20px 44px rgba(255,126,179,0.1);border-color:rgba(255,126,179,0.3);}
+.rc4::after{background:var(--accent4);} .rc4:hover{box-shadow:0 20px 44px rgba(196,181,253,0.1);border-color:rgba(196,181,253,0.3);}
+.rc5::after{background:var(--accent5);} .rc5:hover{box-shadow:0 20px 44px rgba(111,211,153,0.1);border-color:rgba(111,211,153,0.3);}
+.rcard.wide{grid-column:span 2;}
+.ri{font-size:2.3rem;margin-bottom:11px;display:block;animation:iconBob 3s ease-in-out infinite;}
+@keyframes iconBob{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-5px) rotate(4deg);}}
+.rperiod{font-size:0.67rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;font-family:Arial,sans-serif;}
+.rtitle{font-size:1.02rem;font-weight:800;letter-spacing:-0.01em;margin-bottom:3px;}
+.rco{font-size:0.73rem;font-family:Arial,sans-serif;color:var(--muted);margin-bottom:9px;}
+.rdesc{font-size:0.73rem;color:rgba(255,255,255,0.4);line-height:1.65;margin-bottom:13px;font-family:Arial,sans-serif;}
+.rskills{display:flex;flex-wrap:wrap;gap:5px;}
+.stag{font-size:0.64rem;font-weight:700;padding:4px 9px;border-radius:100px;letter-spacing:0.04em;}
+.st1{background:rgba(245,200,66,0.1);color:var(--accent);}
+.st2{background:rgba(123,232,216,0.1);color:var(--accent3);}
+.st3{background:rgba(255,126,179,0.1);color:var(--accent2);}
+.st4{background:rgba(196,181,253,0.1);color:var(--accent4);}
+.st5{background:rgba(111,211,153,0.1);color:var(--accent5);}
+
+/* ══ ABOUT ══ */
+.about-inner{display:flex;gap:50px;align-items:flex-start;flex:1;}
+.about-main{flex:1;}
+.about-side{width:272px;flex-shrink:0;}
+.acard{background:var(--surface);border:1.5px solid var(--border);border-radius:19px;padding:24px;margin-bottom:15px;}
+.acard-lbl{font-size:0.67rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);margin-bottom:9px;}
+.acard p{font-size:0.8rem;color:var(--muted);line-height:1.75;font-family:Arial,sans-serif;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:14px;}
+.sbox{background:var(--surface);border:1.5px solid var(--border);border-radius:15px;padding:16px 10px;text-align:center;}
+.snum{font-size:1.7rem;font-weight:800;color:var(--accent);letter-spacing:-0.02em;display:block;}
+.slabel{font-size:0.63rem;font-weight:700;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:3px;font-family:Arial,sans-serif;}
+.comp-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;}
+.comp-tag{font-size:0.69rem;font-weight:700;padding:5px 11px;border-radius:100px;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:rgba(255,255,255,0.54);transition:all 0.3s;}
+.comp-tag:hover{border-color:rgba(245,200,66,0.3);color:var(--accent);}
+.lang-row{display:flex;gap:9px;margin-top:8px;flex-wrap:wrap;}
+.lang-tag{font-size:0.7rem;font-weight:700;padding:5px 13px;border-radius:100px;background:rgba(123,232,216,0.08);border:1px solid rgba(123,232,216,0.2);color:var(--accent3);}
+.profile-card{background:var(--surface);border:1.5px solid var(--border);border-radius:21px;padding:26px;text-align:center;position:sticky;top:16px;}
+.avatar-ring{width:96px;height:96px;margin:0 auto 15px;position:relative;}
+.avatar-ring::before{content:'';position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(var(--accent),var(--accent3),var(--accent2),var(--accent));animation:spinBorder 4s linear infinite;z-index:0;}
+@keyframes spinBorder{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.avatar-inner{width:100%;height:100%;border-radius:50%;background:#1a1d2e;display:flex;align-items:center;justify-content:center;font-size:2.6rem;position:relative;z-index:1;}
+.pname{font-size:1.05rem;font-weight:800;letter-spacing:-0.01em;margin-bottom:3px;}
+.ptitle{font-size:0.68rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;font-family:Arial,sans-serif;margin-bottom:16px;}
+.pbadges{display:flex;flex-direction:column;gap:7px;}
+.pbadge{display:flex;align-items:center;gap:9px;padding:8px 11px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;font-size:0.73rem;color:rgba(255,255,255,0.53);text-align:left;font-family:Arial,sans-serif;}
+.pbadge-icon{font-size:0.95rem;flex-shrink:0;}
+.edu-block{margin-top:15px;text-align:left;}
+.edu-item{padding:9px 0;border-bottom:1px solid var(--border);}
+.edu-item:last-child{border-bottom:none;}
+.edu-deg{font-size:0.76rem;font-weight:700;margin-bottom:2px;}
+.edu-sch{font-size:0.68rem;color:var(--muted);font-family:Arial,sans-serif;}
+
+/* ══ CONTACT ══ */
+.contact-inner{display:flex;gap:50px;align-items:flex-start;flex:1;}
+.contact-left{flex:1;}
+.contact-right{width:295px;flex-shrink:0;}
+.contact-big{font-size:clamp(1.9rem,3.8vw,2.7rem);font-weight:800;letter-spacing:-0.02em;line-height:1.1;margin-bottom:13px;}
+.contact-big span{color:var(--accent);}
+.contact-desc{font-size:0.83rem;color:var(--muted);line-height:1.75;margin-bottom:26px;max-width:370px;font-family:Arial,sans-serif;}
+.clinks{display:flex;flex-direction:column;gap:10px;}
+.clink{display:flex;align-items:center;justify-content:space-between;padding:15px 19px;background:var(--surface);border:1.5px solid var(--border);border-radius:15px;cursor:pointer;text-decoration:none;color:inherit;transition:all 0.3s;}
+.clink:hover{border-color:rgba(245,200,66,0.3);background:rgba(245,200,66,0.04);transform:translateX(5px);}
+.clink-l{display:flex;align-items:center;gap:13px;}
+.clink-icon{width:39px;height:39px;background:rgba(245,200,66,0.08);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0;}
+.clink-name{font-size:0.84rem;font-weight:700;}
+.clink-val{font-size:0.71rem;color:var(--muted);font-family:Arial,sans-serif;margin-top:2px;word-break:break-all;}
+.clink-arr{color:var(--muted);transition:all 0.3s;font-size:0.95rem;flex-shrink:0;}
+.clink:hover .clink-arr{color:var(--accent);transform:translateX(4px);}
+.avail-box{background:var(--surface);border:1.5px solid rgba(111,211,153,0.25);border-radius:19px;padding:26px;text-align:center;margin-bottom:15px;}
+.avail-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(111,211,153,0.1);border:1px solid rgba(111,211,153,0.25);color:var(--accent5);font-size:0.69rem;font-weight:700;padding:6px 13px;border-radius:100px;margin-bottom:13px;letter-spacing:0.08em;}
+.avail-badge::before{content:'';width:6px;height:6px;background:var(--accent5);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(1.5);}}
+.avail-title{font-size:1.1rem;font-weight:800;margin-bottom:7px;}
+.avail-sub{font-size:0.73rem;color:var(--muted);line-height:1.65;font-family:Arial,sans-serif;}
+.info-box{background:var(--surface);border:1.5px solid var(--border);border-radius:15px;padding:19px;}
+.info-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:9px;font-size:0.76rem;font-family:Arial,sans-serif;color:var(--muted);}
+.info-row:last-child{margin-bottom:0;}
+.info-row strong{color:var(--text);font-family:Arial,sans-serif;font-size:0.73rem;}
+
+/* ══ PROJECTS ══ */
+.proj-hero{
+  display:flex;gap:36px;align-items:flex-start;
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:24px;padding:32px;margin-bottom:24px;
+}
+.proj-hero-left{flex:1;}
+.proj-hero-right{width:260px;flex-shrink:0;}
+
+.proj-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.25);
+  color:var(--accent);font-size:0.68rem;font-weight:700;
+  padding:5px 13px;border-radius:100px;margin-bottom:14px;
+  letter-spacing:0.08em;text-transform:uppercase;
+}
+.proj-title{font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;line-height:1.15;margin-bottom:6px;}
+.proj-subtitle{font-size:0.82rem;color:var(--accent3);font-weight:700;margin-bottom:14px;letter-spacing:0.02em;}
+.proj-desc{font-size:0.8rem;color:var(--muted);line-height:1.75;margin-bottom:22px;}
+
+.proj-meta-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.proj-meta-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:11px;}
+.pm-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px;}
+.pm-label{font-size:0.63rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);}
+.pm-val{font-size:0.76rem;font-weight:700;color:var(--text);margin-top:2px;}
+
+.proj-tags-row{display:flex;flex-wrap:wrap;gap:7px;}
+.ptag{font-size:0.67rem;font-weight:700;padding:5px 11px;border-radius:100px;letter-spacing:0.04em;}
+.pt1{background:rgba(245,200,66,0.1);color:var(--accent);}
+.pt2{background:rgba(123,232,216,0.1);color:var(--accent3);}
+.pt3{background:rgba(255,126,179,0.1);color:var(--accent2);}
+.pt4{background:rgba(196,181,253,0.1);color:var(--accent4);}
+
+.proj-kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.proj-kpi{
+  background:rgba(255,255,255,0.04);border:1.5px solid var(--border);
+  border-radius:16px;padding:16px 14px;text-align:center;
+  transition:all 0.3s;
+}
+.proj-kpi:hover{border-color:rgba(245,200,66,0.3);transform:translateY(-3px);}
+.kpi-num{font-size:1.6rem;font-weight:800;color:var(--accent);letter-spacing:-0.02em;line-height:1;}
+.kpi-label{font-size:0.62rem;font-weight:700;color:var(--muted);letter-spacing:0.07em;text-transform:uppercase;margin-top:5px;}
+
+.proj-sections{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.psec-card{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:18px;padding:20px;
+  transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  position:relative;overflow:hidden;
+}
+.psec-card::after{content:'';position:absolute;top:-40px;right:-40px;width:100px;height:100px;border-radius:50%;opacity:0.06;transition:opacity 0.3s;}
+.psec-card:hover{transform:translateY(-6px) scale(1.02);}
+.psec-card:hover::after{opacity:0.15;}
+.psec-1::after{background:var(--accent);} .psec-1:hover{border-color:rgba(245,200,66,0.3);box-shadow:0 16px 40px rgba(245,200,66,0.08);}
+.psec-2::after{background:var(--accent3);}.psec-2:hover{border-color:rgba(123,232,216,0.3);box-shadow:0 16px 40px rgba(123,232,216,0.08);}
+.psec-3::after{background:var(--accent2);}.psec-3:hover{border-color:rgba(255,126,179,0.3);box-shadow:0 16px 40px rgba(255,126,179,0.08);}
+
+.psec-icon{font-size:2rem;margin-bottom:10px;display:block;animation:iconBob 3s ease-in-out infinite;}
+.psec-title{font-size:0.88rem;font-weight:800;margin-bottom:8px;letter-spacing:-0.01em;}
+.psec-desc{font-size:0.71rem;color:var(--muted);line-height:1.65;}
+
+/* ══ FOLDER STYLE ══ */
+.folder-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:8px;}
+
+.folder-card{
+  cursor:pointer;position:relative;
+  transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.35s;
+  border-radius:4px 18px 18px 18px;
+}
+.folder-card:hover{transform:translateY(-8px) scale(1.02);}
+.folder-card:hover .folder-body{box-shadow:0 24px 60px rgba(245,200,66,0.15);}
+.fc2:hover .folder-body{box-shadow:0 24px 60px rgba(123,232,216,0.15) !important;}
+.fc3:hover .folder-body{box-shadow:0 24px 60px rgba(111,211,153,0.15) !important;}
+.fc4:hover .folder-body{box-shadow:0 24px 60px rgba(196,181,253,0.15) !important;}
+.fc5:hover .folder-body{box-shadow:0 24px 60px rgba(251,146,60,0.15) !important;}
+
+.folder-tab{
+  position:absolute;top:-14px;left:0;
+  width:100px;height:18px;
+  background:rgba(245,200,66,0.7);
+  border-radius:8px 8px 0 0;
+}
+.ft2{background:rgba(123,232,216,0.7);}
+.ft3{background:rgba(111,211,153,0.7);}
+.ft4{background:rgba(196,181,253,0.7);}
+.ft5{background:rgba(251,146,60,0.7);}
+
+.folder-body{
+  background:var(--surface);
+  border:1.5px solid rgba(245,200,66,0.2);
+  border-radius:0 18px 18px 18px;
+  padding:28px;
+  transition:border-color 0.3s,box-shadow 0.3s;
+}
+.fc2 .folder-body{border-color:rgba(123,232,216,0.2);}
+.fc3 .folder-body{border-color:rgba(111,211,153,0.2);}
+.fc4 .folder-body{border-color:rgba(196,181,253,0.2);}
+.fc5 .folder-body{border-color:rgba(251,146,60,0.2);}
+.folder-card:hover .folder-body{border-color:rgba(245,200,66,0.5);}
+.fc2:hover .folder-body{border-color:rgba(123,232,216,0.5) !important;}
+.fc3:hover .folder-body{border-color:rgba(111,211,153,0.5) !important;}
+.fc4:hover .folder-body{border-color:rgba(196,181,253,0.5) !important;}
+.fc5:hover .folder-body{border-color:rgba(251,146,60,0.5) !important;}
+
+.folder-icon{font-size:2.8rem;margin-bottom:10px;display:block;}
+.folder-num{font-size:0.65rem;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+.folder-title{font-size:1.1rem;font-weight:800;line-height:1.2;letter-spacing:-0.01em;margin-bottom:6px;}
+.folder-subject{font-size:0.72rem;font-weight:700;color:var(--accent);margin-bottom:12px;letter-spacing:0.04em;}
+.fc2 .folder-subject{color:var(--accent3);}
+.fc3 .folder-subject{color:var(--accent5);}
+.fc4 .folder-subject{color:var(--accent4);}
+.fc5 .folder-subject{color:#fb923c;}
+.folder-desc{font-size:0.77rem;color:var(--muted);line-height:1.7;margin-bottom:16px;}
+.folder-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;}
+.fmeta-tag{font-size:0.65rem;font-weight:700;padding:4px 10px;border-radius:100px;background:rgba(245,200,66,0.1);color:var(--accent);}
+.fmt2{background:rgba(123,232,216,0.1);color:var(--accent3);}
+.fmt3{background:rgba(111,211,153,0.1);color:var(--accent5);}
+.fmt4{background:rgba(196,181,253,0.1);color:var(--accent4);}
+.fmt5{background:rgba(251,146,60,0.1);color:#fb923c;}
+
+.folder-open-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:0.78rem;font-weight:800;
+  color:#1a1200;background:var(--accent);
+  padding:9px 20px;border-radius:100px;
+  transition:all 0.3s;letter-spacing:0.04em;
+}
+.fob2{background:var(--accent3);color:#0a1a18;}
+.fob3{background:var(--accent5);color:#071a0f;}
+.fob4{background:var(--accent4);color:#0f0b1f;}
+.fob5{background:#fb923c;color:#1a0800;}
+.folder-card:hover .folder-open-btn{transform:translateX(4px);}
+
+/* back button */
+.back-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.05);border:1.5px solid var(--border);
+  color:var(--muted);font-family:Arial,sans-serif;font-size:0.78rem;font-weight:700;
+  padding:9px 20px;border-radius:100px;cursor:pointer;
+  margin-bottom:24px;transition:all 0.3s;
+}
+.back-btn:hover{border-color:rgba(255,255,255,0.3);color:var(--text);transform:translateX(-4px);}
+
+.project-detail{animation:fadeUp 0.4s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+
+/* file buttons */
+.proj-files { display:flex; flex-direction:column; gap:10px; }
+.proj-files-title {
+  font-size:0.68rem; font-weight:800; letter-spacing:0.14em;
+  text-transform:uppercase; color:var(--accent); margin-bottom:4px;
+}
+.proj-file-btn {
+  display:flex; align-items:center; gap:12px;
+  padding:14px 16px;
+  border-radius:14px;
+  text-decoration:none; color:var(--text);
+  border:1.5px solid var(--border);
+  transition:all 0.3s; cursor:pointer;
+}
+.proj-file-btn:hover { transform:translateX(5px); }
+.pf1 { background:rgba(245,200,66,0.06); }
+.pf1:hover { border-color:rgba(245,200,66,0.4); background:rgba(245,200,66,0.1); }
+.pf2 { background:rgba(255,126,179,0.06); }
+.pf2:hover { border-color:rgba(255,126,179,0.4); background:rgba(255,126,179,0.1); }
+.pf3 { background:rgba(111,211,153,0.06); }
+.pf3:hover { border-color:rgba(111,211,153,0.4); background:rgba(111,211,153,0.1); }
+.proj-file-btn[style*="accent3"]:hover,
+.proj-file-btn[style*="7be8d8"]:hover { border-color:rgba(123,232,216,0.4) !important; background:rgba(123,232,216,0.1) !important; }
+.pf-icon { font-size:1.5rem; flex-shrink:0; }
+.pf-text { flex:1; }
+.pf-name { font-size:0.82rem; font-weight:800; }
+.pf-type { font-size:0.67rem; color:var(--muted); margin-top:2px; }
+.pf-arrow { color:var(--muted); font-size:0.9rem; flex-shrink:0; transition:all 0.3s; }
+.proj-file-btn:hover .pf-arrow { color:var(--accent); transform:translateX(3px); }
+.proj-file-note {
+  font-size:0.7rem; color:var(--muted); line-height:1.6;
+  padding:12px 14px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);
+  border-radius:12px; margin-top:2px;
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LAMP SCREEN ══════════════ -->
+<div id="lampScreen">
+  <div class="floor-glow"></div>
+  <div class="wall-glow"></div>
+
+  <!-- Lamp (center, moves aside when lit) -->
+  <div class="lamp-wrap" id="lampWrap" onclick="lightUp()">
+    <div class="lamp-halo" id="lampHalo"></div>
+    <div class="lamp-shade" id="lampShade">
+      <div class="lamp-bulb" id="lampBulb"></div>
+    </div>
+    <div class="lamp-cord"></div>
+    <div class="lamp-pull" id="lampPull"></div>
+    <div class="lamp-pole"></div>
+    <div class="lamp-base"></div>
+    <div class="lamp-hint">Click the lamp to begin</div>
+  </div>
+
+  <!-- login + creds (hidden until lamp clicked) -->
+  <div class="login-reveal" id="loginReveal">
+
+    <!-- login form + creds stacked -->
+    <div style="display:flex;flex-direction:column;gap:14px;width:320px;">
+
+      <!-- login form -->
+      <div class="login-card">
+        <div class="lc-title">Welcome <span>Back</span> ✨</div>
+        <div class="lc-sub">Use the credentials below to enter the portfolio</div>
+
+        <div class="f-label">Username</div>
+        <input id="uIn" type="text" class="f-input" placeholder="Enter username" autocomplete="off"/>
+
+        <div class="f-label">Password</div>
+        <input id="pIn" type="password" class="f-input" placeholder="Enter password"/>
+
+        <button class="login-btn" onclick="doLogin()">Enter Portfolio →</button>
+        <div class="login-err" id="loginErr"></div>
+      </div>
+
+      <!-- credentials display card -->
+      <div class="cred-card" style="width:100%;">
+        <div class="cred-title">Access Credentials</div>
+        <div style="display:flex;gap:10px;">
+          <div class="cred-row" style="flex:1;margin-bottom:0;">
+            <div class="cred-label">Username</div>
+            <div class="cred-value" style="font-size:0.78rem;">Deekshith Reddy Karmuru</div>
+          </div>
+          <div class="cred-row" style="flex:1;margin-bottom:0;">
+            <div class="cred-label">Password</div>
+            <div class="cred-value">portfolio</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ PORTFOLIO ══════════════ -->
+<div id="portfolio">
+  <nav class="port-nav">
+    <div class="port-logo">DRK<span>.</span></div>
+    <div class="port-tabs">
+      <button class="tab-btn active" onclick="showTab('home',this)">🏠 Home</button>
+      <button class="tab-btn" onclick="showTab('roles',this)">💼 Experience</button>
+      <button class="tab-btn" onclick="showTab('projects',this)">🎓 Projects</button>
+      <button class="tab-btn" onclick="showTab('about',this)">👤 About</button>
+      <button class="tab-btn" onclick="showTab('contact',this)">📬 Contact</button>
+    </div>
+    <button class="port-logout" onclick="logout()">🔒 Lock</button>
+  </nav>
+
+  <!-- HOME -->
+  <div class="port-page active" id="tab-home">
+    <div class="home-inner">
+      <div class="scene-wrap">
+        <div class="orbit-ring r1"></div>
+        <div class="orbit-ring r2"></div>
+        <div class="fdot" style="width:9px;height:9px;background:var(--accent);top:22px;left:18px;animation-duration:2.9s;"></div>
+        <div class="fdot" style="width:6px;height:6px;background:var(--accent3);top:55px;right:12px;animation-duration:3.6s;animation-delay:0.4s;"></div>
+        <div class="fdot" style="width:13px;height:13px;background:var(--accent2);bottom:45px;left:8px;animation-duration:4.2s;animation-delay:1s;"></div>
+        <div class="fdot" style="width:7px;height:7px;background:var(--accent4);bottom:28px;right:25px;animation-duration:3.3s;animation-delay:0.7s;"></div>
+        <div class="avatar-float">
+          <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;filter:drop-shadow(0 18px 36px rgba(245,200,66,0.28))">
+            <ellipse cx="100" cy="212" rx="52" ry="9" fill="rgba(0,0,0,0.3)"/>
+            <rect x="58" y="132" width="84" height="74" rx="20" fill="#1e2235"/>
+            <rect x="86" y="132" width="28" height="38" rx="4" fill="#161926"/>
+            <polygon points="100,140 96,155 100,162 104,155" fill="#f5c842"/>
+            <polygon points="86,132 100,148 114,132" fill="#2a2d40" opacity="0.9"/>
+            <ellipse cx="100" cy="104" rx="42" ry="44" fill="#d4956a"/>
+            <ellipse cx="100" cy="67" rx="42" ry="22" fill="#1a100a"/>
+            <rect x="58" y="67" width="84" height="18" fill="#1a100a"/>
+            <ellipse cx="60" cy="88" rx="10" ry="19" fill="#1a100a"/>
+            <ellipse cx="140" cy="88" rx="10" ry="19" fill="#1a100a"/>
+            <ellipse cx="83" cy="107" rx="9" ry="10" fill="white"/>
+            <ellipse cx="117" cy="107" rx="9" ry="10" fill="white"/>
+            <ellipse cx="85" cy="109" rx="5" ry="6" fill="#1a100a"/>
+            <ellipse cx="119" cy="109" rx="5" ry="6" fill="#1a100a"/>
+            <circle cx="86" cy="108" r="1.5" fill="white"/>
+            <circle cx="120" cy="108" r="1.5" fill="white"/>
+            <path d="M75 97 Q83 93 91 96" stroke="#1a100a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <path d="M109 96 Q117 93 125 97" stroke="#1a100a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="100" cy="117" rx="5" ry="4" fill="#c07a50" opacity="0.55"/>
+            <path d="M88 127 Q100 137 112 127" stroke="#a05a35" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="58" cy="107" rx="7" ry="9" fill="#d4956a"/>
+            <ellipse cx="142" cy="107" rx="7" ry="9" fill="#d4956a"/>
+            <rect x="30" y="134" width="30" height="14" rx="7" fill="#1e2235" transform="rotate(-14 45 141)"/>
+            <rect x="140" y="134" width="30" height="14" rx="7" fill="#1e2235" transform="rotate(14 155 141)"/>
+            <ellipse cx="34" cy="152" rx="10" ry="9" fill="#d4956a" transform="rotate(-14 34 152)"/>
+            <ellipse cx="166" cy="152" rx="10" ry="9" fill="#d4956a" transform="rotate(14 166 152)"/>
+            <rect x="73" y="102" width="20" height="13" rx="5" fill="none" stroke="#f5c842" stroke-width="2"/>
+            <rect x="107" y="102" width="20" height="13" rx="5" fill="none" stroke="#f5c842" stroke-width="2"/>
+            <line x1="93" y1="108" x2="107" y2="108" stroke="#f5c842" stroke-width="2"/>
+            <line x1="67" y1="108" x2="73" y2="108" stroke="#f5c842" stroke-width="1.5"/>
+            <line x1="127" y1="108" x2="133" y2="108" stroke="#f5c842" stroke-width="1.5"/>
+            <circle cx="80" cy="148" r="5" fill="#e63946"/>
+            <text x="77" y="151" font-size="5" fill="white" font-weight="bold">GE</text>
+          </svg>
+        </div>
+      </div>
+      <div class="home-text">
+        <div class="home-eyebrow">Geneva, Switzerland · Available Now</div>
+        <div class="home-headline">Deekshith<br><span>Reddy Karmuru</span></div>
+        <div class="home-sub">International Management Master's student with hands-on experience across administration, HR, sales leadership, business development, and supply chain operations in multicultural environments.</div>
+        <div class="role-pills">
+          <span class="rpill rp1" onclick="showTab('roles',document.querySelectorAll('.tab-btn')[1])">🗂️ Admin Assistant</span>
+          <span class="rpill rp2" onclick="showTab('roles',document.querySelectorAll('.tab-btn')[1])">📈 BDE</span>
+          <span class="rpill rp3" onclick="showTab('roles',document.querySelectorAll('.tab-btn')[1])">🎯 Sales Lead</span>
+          <span class="rpill rp4" onclick="showTab('roles',document.querySelectorAll('.tab-btn')[1])">🤝 HR Assistant</span>
+          <span class="rpill rp5" onclick="showTab('roles',document.querySelectorAll('.tab-btn')[1])">📦 Supply Chain</span>
+        </div>
+        <div class="home-btns">
+          <button class="btn-y" onclick="showTab('roles',document.querySelectorAll('.tab-btn')[1])">View Experience →</button>
+          <button class="btn-g" onclick="showTab('contact',document.querySelectorAll('.tab-btn')[3])">Contact Me</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPERIENCE -->
+  <div class="port-page" id="tab-roles">
+    <div class="sec-pad">
+      <div class="sec-title">Professional Experience 💼</div>
+      <div class="sec-sub">5 roles · 3+ years · Geneva & Hyderabad</div>
+      <div class="roles-grid">
+        <div class="rcard rc1">
+          <span class="ri" style="animation-delay:0s">🗂️</span>
+          <div class="rperiod">Oct 2025 – Present</div>
+          <div class="rtitle">Administrative Assistant</div>
+          <div class="rco">International Institute · Geneva, Switzerland</div>
+          <div class="rdesc">Supported daily operations for 150+ students & 10+ faculty. Coordinated 20+ monthly meetings, managed 40+ weekly inquiries, and improved record retrieval time by ~20% via structured Excel reporting.</div>
+          <div class="rskills"><span class="stag st1">MS Excel</span><span class="stag st1">Scheduling</span><span class="stag st1">Records Mgmt</span><span class="stag st1">Communication</span></div>
+        </div>
+        <div class="rcard rc4">
+          <span class="ri" style="animation-delay:0.3s">🤝</span>
+          <div class="rperiod">Mar 2024 – Jul 2025</div>
+          <div class="rtitle">Human Resource Assistant</div>
+          <div class="rco">Achieve Academy · Hyderabad, India</div>
+          <div class="rdesc">Managed HRIS records, coordinated 10+ training sessions, ensured 100% compliance on personnel files, and assisted monthly payroll for 80+ employees including attendance & leave tracking.</div>
+          <div class="rskills"><span class="stag st4">HRIS</span><span class="stag st4">Recruitment</span><span class="stag st4">Onboarding</span><span class="stag st4">Payroll Support</span></div>
+        </div>
+        <div class="rcard rc3">
+          <span class="ri" style="animation-delay:0.6s">🎯</span>
+          <div class="rperiod">Feb 2023 – Mar 2024</div>
+          <div class="rtitle">Sales Team Lead (B2B & B2C)</div>
+          <div class="rco">Achieve Academy · Hyderabad, India</div>
+          <div class="rdesc">Led 8–10 sales reps, achieving 115% of annual targets. Delivered 50+ campus presentations, increased qualified leads by 35% and improved student conversion rates by 25%.</div>
+          <div class="rskills"><span class="stag st3">Team Leadership</span><span class="stag st3">B2B/B2C</span><span class="stag st3">115% Target</span><span class="stag st3">Presentations</span></div>
+        </div>
+        <div class="rcard rc2">
+          <span class="ri" style="animation-delay:0.9s">📈</span>
+          <div class="rperiod">Jun 2022 – Feb 2023</div>
+          <div class="rtitle">Business Development Executive</div>
+          <div class="rco">Achieve Academy · Hyderabad, India</div>
+          <div class="rdesc">Engaged 300+ prospective students per quarter, improved lead-to-enrollment by ~20% via CRM, and facilitated an MoU with Don Bosco College contributing ~₹6,50,000 in revenue.</div>
+          <div class="rskills"><span class="stag st2">Lead Generation</span><span class="stag st2">CRM</span><span class="stag st2">MoU Negotiation</span><span class="stag st2">Enrollment</span></div>
+        </div>
+        <div class="rcard rc5 wide">
+          <span class="ri" style="animation-delay:1.2s">📦</span>
+          <div class="rperiod">Mar 2021 – Apr 2022</div>
+          <div class="rtitle">Supply Chain Management Intern</div>
+          <div class="rco">Saraca Laboratories Limited · Hyderabad, India</div>
+          <div class="rdesc">Supported end-to-end supply chain: procurement, demand planning, inventory management, and distribution. Assisted demand forecasting using SAP ERP, analysed operational KPIs and prepared management reports for leadership review.</div>
+          <div class="rskills"><span class="stag st5">SAP / ERP</span><span class="stag st5">Inventory Mgmt</span><span class="stag st5">Demand Planning</span><span class="stag st5">KPI Analysis</span><span class="stag st5">Procurement</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="port-page" id="tab-about">
+    <div class="sec-pad">
+      <div class="sec-title">About Me 🌟</div>
+      <div class="sec-sub">Versatile · Driven · Detail-Oriented · Multicultural</div>
+      <div class="about-inner">
+        <div class="about-main">
+          <div class="stats-row">
+            <div class="sbox"><span class="snum">5</span><div class="slabel">Roles</div></div>
+            <div class="sbox"><span class="snum">3+</span><div class="slabel">Years Exp</div></div>
+            <div class="sbox"><span class="snum">4</span><div class="slabel">Languages</div></div>
+            <div class="sbox"><span class="snum">100%</span><div class="slabel">Available</div></div>
+          </div>
+          <div class="acard">
+            <div class="acard-lbl">👋 Professional Summary</div>
+            <p>International Management Master's student in Geneva with hands-on experience in administrative support, HR coordination, and business operations. Strong organisational and communication skills with the ability to support workflows and improve operational efficiency in multicultural environments.</p>
+          </div>
+          <div class="acard">
+            <div class="acard-lbl">🔧 Key Competencies</div>
+            <div class="comp-grid">
+              <span class="comp-tag">Administrative Support</span><span class="comp-tag">HR Administration</span>
+              <span class="comp-tag">Recruitment & Onboarding</span><span class="comp-tag">Calendar Management</span>
+              <span class="comp-tag">Data Management</span><span class="comp-tag">Excel & Reporting</span>
+              <span class="comp-tag">CRM Systems</span><span class="comp-tag">HRIS</span>
+              <span class="comp-tag">Stakeholder Communication</span><span class="comp-tag">Training Coordination</span>
+              <span class="comp-tag">Process Optimisation</span><span class="comp-tag">Confidential Data Handling</span>
+            </div>
+          </div>
+          <div class="acard">
+            <div class="acard-lbl">💻 Technical Skills</div>
+            <div class="comp-grid">
+              <span class="comp-tag">Microsoft Excel</span><span class="comp-tag">Microsoft Office Suite</span>
+              <span class="comp-tag">Power BI (Basic)</span><span class="comp-tag">ERP / SAP</span>
+              <span class="comp-tag">CRM Systems</span><span class="comp-tag">HRIS Systems</span>
+              <span class="comp-tag">MS Teams / Zoom / Slack</span>
+            </div>
+          </div>
+          <div class="acard">
+            <div class="acard-lbl">🗣️ Languages</div>
+            <div class="lang-row">
+              <span class="lang-tag">Telugu · Native</span><span class="lang-tag">Hindi · Native</span>
+              <span class="lang-tag">English · C1</span><span class="lang-tag">German · B1</span>
+            </div>
+          </div>
+          <div class="acard">
+            <div class="acard-lbl">💡 Interests</div>
+            <div class="comp-grid">
+              <span class="comp-tag">Process Optimisation</span><span class="comp-tag">Project Management</span>
+              <span class="comp-tag">Digital Transformation</span><span class="comp-tag">Aviation ✈️</span>
+            </div>
+          </div>
+        </div>
+        <div class="about-side">
+          <div class="profile-card">
+            <div class="avatar-ring"><div class="avatar-inner">🧑‍💼</div></div>
+            <div class="pname">Deekshith Reddy Karmuru</div>
+            <div class="ptitle">Admin · HR · Sales · BDE · Supply Chain</div>
+            <div class="pbadges">
+              <div class="pbadge"><span class="pbadge-icon">🗂️</span>Administrative Assistant</div>
+              <div class="pbadge"><span class="pbadge-icon">🤝</span>HR Assistant</div>
+              <div class="pbadge"><span class="pbadge-icon">🎯</span>Sales Team Lead</div>
+              <div class="pbadge"><span class="pbadge-icon">📈</span>Business Dev Executive</div>
+              <div class="pbadge"><span class="pbadge-icon">📦</span>Supply Chain Intern</div>
+            </div>
+            <div class="edu-block">
+              <div class="acard-lbl" style="margin-top:15px;margin-bottom:8px;">🎓 Education</div>
+              <div class="edu-item">
+                <div class="edu-deg">Master's in International Management</div>
+                <div class="edu-sch">International Institute, Geneva · 2026</div>
+              </div>
+              <div class="edu-item">
+                <div class="edu-deg">Bachelor of Technology</div>
+                <div class="edu-sch">B.V. Raju Institute of Technology, Hyderabad · 2024</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="port-page" id="tab-contact">
+    <div class="sec-pad">
+      <div class="contact-inner">
+        <div class="contact-left">
+          <div class="contact-big">Let's Connect<br><span>& Collaborate 🚀</span></div>
+          <div class="contact-desc">Open to opportunities in Administration, HR, Business Development, Sales, or Supply Chain. Based in Geneva and available immediately.</div>
+          <div class="clinks">
+            <a class="clink" href="mailto:deekshithreddy.karmuru@gmail.com">
+              <div class="clink-l"><div class="clink-icon">✉️</div><div><div class="clink-name">Email</div><div class="clink-val">deekshithreddy.karmuru@gmail.com</div></div></div>
+              <span class="clink-arr">→</span>
+            </a>
+            <a class="clink" href="https://www.linkedin.com/in/deekshith-reddy-karmuru-a34a7226a" target="_blank">
+              <div class="clink-l"><div class="clink-icon">💼</div><div><div class="clink-name">LinkedIn</div><div class="clink-val">linkedin.com/in/deekshith-reddy-karmuru-a34a7226a</div></div></div>
+              <span class="clink-arr">→</span>
+            </a>
+            <a class="clink" href="tel:+41782433329">
+              <div class="clink-l"><div class="clink-icon">📱</div><div><div class="clink-name">Phone</div><div class="clink-val">+41 78 243 33 29</div></div></div>
+              <span class="clink-arr">→</span>
+            </a>
+            <div class="clink">
+              <div class="clink-l"><div class="clink-icon">📍</div><div><div class="clink-name">Address</div><div class="clink-val">Rue Rothschild 22, 1202 Geneva, Switzerland</div></div></div>
+              <span class="clink-arr">📌</span>
+            </div>
+          </div>
+        </div>
+        <div class="contact-right">
+          <div class="avail-box">
+            <div class="avail-badge">Available Now</div>
+            <div class="avail-title">Open to All Roles</div>
+            <div class="avail-sub">Actively seeking positions in Administration, HR, Business Development, Sales, or Supply Chain in Geneva and across Switzerland. Nationality: Indian · Student permit.</div>
+          </div>
+          <div class="info-box">
+            <div class="info-row">🎓<div><strong>Master's in International Management</strong><br>International Institute, Geneva — 2026</div></div>
+            <div class="info-row">🌍<div><strong>Nationality</strong><br>Indian</div></div>
+            <div class="info-row">🗣️<div><strong>Languages</strong><br>English C1 · German B1 · Telugu & Hindi Native</div></div>
+            <div class="info-row">⚡<div><strong>Availability</strong><br>Immediately</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="port-page" id="tab-projects">
+    <div class="sec-pad">
+
+      <!-- FOLDER VIEW (default) -->
+      <div id="folderView">
+        <div class="sec-title">Academic Projects 🎓</div>
+        <div class="sec-sub">Masters in International Management · International Institute in Geneva · 2026</div>
+
+        <div class="folder-grid">
+
+          <!-- Folder 1: Skechers -->
+          <div class="folder-card" onclick="openProject('p1')">
+            <div class="folder-tab"></div>
+            <div class="folder-body">
+              <div class="folder-icon">👟</div>
+              <div class="folder-num">Project 01</div>
+              <div class="folder-title">Skechers Market Entry Strategy — Nigeria</div>
+              <div class="folder-subject">Marketing Strategy · May 2026</div>
+              <div class="folder-desc">A full-scale international marketing strategy to introduce Skechers into Nigeria's footwear market covering PESTLE, consumer segmentation, pricing, distribution & digital promotion.</div>
+              <div class="folder-meta">
+                <span class="fmeta-tag">Marketing</span>
+                <span class="fmeta-tag">PESTLE</span>
+                <span class="fmeta-tag">Distribution</span>
+                <span class="fmeta-tag">Digital</span>
+              </div>
+              <div class="folder-open-btn">Open Folder →</div>
+            </div>
+          </div>
+
+          <!-- Folder 2: Saudi Aramco -->
+          <div class="folder-card fc2" onclick="openProject('p2')">
+            <div class="folder-tab ft2"></div>
+            <div class="folder-body">
+              <div class="folder-icon">🛢️</div>
+              <div class="folder-num">Project 02</div>
+              <div class="folder-title">Saudi Aramco: Mergers, Risk Management & Portfolio Diversification</div>
+              <div class="folder-subject">FIN 645 Corporate Finance · 2025</div>
+              <div class="folder-desc">Corporate finance case study examining Aramco's M&A strategy, risk frameworks (VaR, CAPM), portfolio diversification theory and alignment with Saudi Vision 2030.</div>
+              <div class="folder-meta">
+                <span class="fmeta-tag fmt2">Corporate Finance</span>
+                <span class="fmeta-tag fmt2">M&A</span>
+                <span class="fmeta-tag fmt2">Risk Mgmt</span>
+                <span class="fmeta-tag fmt2">MPT</span>
+              </div>
+              <div class="folder-open-btn fob2">Open Folder →</div>
+            </div>
+          </div>
+
+          <!-- Folder 3: Tata Group -->
+          <div class="folder-card fc3" onclick="openProject('p3')">
+            <div class="folder-tab ft3"></div>
+            <div class="folder-body">
+              <div class="folder-icon">🌿</div>
+              <div class="folder-num">Project 03</div>
+              <div class="folder-title">Sustainability Challenges at Tata Group</div>
+              <div class="folder-subject">MGT 620 Management · 2025</div>
+              <div class="folder-desc">A sustainability review of Tata Group examining how one of the world's largest conglomerates balances rapid industrial growth with environmental and social responsibility across steel, automotive, IT, energy, and consumer sectors.</div>
+              <div class="folder-meta">
+                <span class="fmeta-tag fmt3">ESG Strategy</span>
+                <span class="fmeta-tag fmt3">STEEPLE</span>
+                <span class="fmeta-tag fmt3">Change Mgmt</span>
+                <span class="fmeta-tag fmt3">3Ps Model</span>
+              </div>
+              <div class="folder-open-btn fob3">Open Folder →</div>
+            </div>
+          </div>
+
+          <!-- Folder 4: SmartShop AI -->
+          <div class="folder-card fc4" onclick="openProject('p4')">
+            <div class="folder-tab ft4"></div>
+            <div class="folder-body">
+              <div class="folder-icon">🤖</div>
+              <div class="folder-num">Project 04</div>
+              <div class="folder-title">SmartShop AI — Business Plan & Live App</div>
+              <div class="folder-subject">Entrepreneurship · May 2026</div>
+              <div class="folder-desc">An AI-powered, mobile-first platform built to empower small shop owners in India — automating sales, inventory, finance, and customer engagement. Includes a live working app, financial model, and full business plan.</div>
+              <div class="folder-meta">
+                <span class="fmeta-tag fmt4">AI / SaaS</span>
+                <span class="fmeta-tag fmt4">Business Plan</span>
+                <span class="fmeta-tag fmt4">Live App</span>
+                <span class="fmeta-tag fmt4">Startup</span>
+              </div>
+              <div class="folder-open-btn fob4">Open Folder →</div>
+            </div>
+          </div>
+
+          <!-- Folder 5: Smart Parcel Locker -->
+          <div class="folder-card fc5" onclick="openProject('p5')">
+            <div class="folder-tab ft5"></div>
+            <div class="folder-body">
+              <div class="folder-icon">📦</div>
+              <div class="folder-num">Project 05</div>
+              <div class="folder-title">Smart Parcel Locker Network — Launch in India</div>
+              <div class="folder-subject">Logistics & Project Management · 2026</div>
+              <div class="folder-desc">A full logistics and project management plan for launching KDR Industries' Smart Parcel Locker Network across India's Tier-1 cities — solving last-mile delivery failures using Hybrid Agile methodology, multi-modal transport strategy, and Triple Bottom Line sustainability.</div>
+              <div class="folder-meta">
+                <span class="fmeta-tag fmt5">Logistics</span>
+                <span class="fmeta-tag fmt5">Project Mgmt</span>
+                <span class="fmeta-tag fmt5">Last-Mile</span>
+                <span class="fmeta-tag fmt5">KDR Industries</span>
+              </div>
+              <div class="folder-open-btn fob5">Open Folder →</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PROJECT 1 DETAIL VIEW -->
+      <div id="p1" class="project-detail" style="display:none;">
+        <button class="back-btn" onclick="closeProject()">← Back to Projects</button>
+
+        <div class="proj-hero">
+          <div class="proj-hero-left">
+            <div class="proj-badge">📋 Marketing Strategy · May 2026</div>
+            <div class="proj-title">Skechers Market Entry Strategy — Nigeria</div>
+            <div class="proj-subtitle">Introducing a global comfort-first footwear brand into Africa's largest economy</div>
+            <div class="proj-desc">Developed a full-scale international marketing strategy to introduce Skechers into Nigeria's footwear market. The project covered macro-environment analysis, consumer segmentation, product localisation, pricing, omnichannel distribution, brand positioning, and digital promotion strategy.</div>
+            <div class="proj-meta-row">
+              <div class="proj-meta-item"><span class="pm-icon">🏫</span><div><div class="pm-label">Institution</div><div class="pm-val">International Institute in Geneva</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">👩‍🏫</span><div><div class="pm-label">Instructor</div><div class="pm-val">Mrs Oxana Klepova</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">📅</span><div><div class="pm-label">Date</div><div class="pm-val">May 2026</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">🎓</span><div><div class="pm-label">Programme</div><div class="pm-val">Masters in International Management</div></div></div>
+            </div>
+            <div class="proj-tags-row">
+              <span class="ptag pt1">Market Entry</span><span class="ptag pt2">PESTLE Analysis</span>
+              <span class="ptag pt3">Consumer Research</span><span class="ptag pt1">Pricing Strategy</span>
+              <span class="ptag pt2">Omnichannel Distribution</span><span class="ptag pt3">Digital Marketing</span>
+              <span class="ptag pt1">KPI Framework</span><span class="ptag pt2">Brand Positioning</span>
+            </div>
+          </div>
+          <div class="proj-hero-right">
+            <div class="proj-files">
+              <div class="proj-files-title">📁 Project Files</div>
+              <a class="proj-file-btn pf1" href="https://docs.google.com/presentation/d/112N1LJFfv27cT48cquG2Ok5vRt6YGEbx/edit?usp=share_link&ouid=100996656272797141997&rtpof=true&sd=true" target="_blank">
+                <div class="pf-icon">🎯</div><div class="pf-text"><div class="pf-name">View Presentation</div><div class="pf-type">PowerPoint · Google Slides</div></div><div class="pf-arrow">→</div>
+              </a>
+              <a class="proj-file-btn pf2" href="https://drive.google.com/file/d/1mwE1mtu4VFStqOTbV6rpV25WFyJ5uj-7/view?usp=share_link" target="_blank">
+                <div class="pf-icon">📄</div><div class="pf-text"><div class="pf-name">Read Full Report</div><div class="pf-type">PDF · Marketing Strategy</div></div><div class="pf-arrow">→</div>
+              </a>
+              <a class="proj-file-btn pf3" href="https://docs.google.com/spreadsheets/d/1Dj__H_M33TwFBwIDsNJxa8z3Z9IM76ta/edit?usp=share_link&ouid=100996656272797141997&rtpof=true&sd=true" target="_blank">
+                <div class="pf-icon">📊</div><div class="pf-text"><div class="pf-name">View Financial Model</div><div class="pf-type">Excel · Google Sheets</div></div><div class="pf-arrow">→</div>
+              </a>
+              <div class="proj-file-note">🌍 Full 24-page report + slide deck + financial model covering PESTLE, consumer analysis, product, pricing, distribution, positioning & KPIs.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="proj-sections">
+          <div class="psec-card psec-1"><div class="psec-icon">🔍</div><div class="psec-title">PESTLE Analysis</div><div class="psec-desc">Analysed Nigeria's political stability, economic volatility, urbanisation trends, mobile tech penetration, legal import frameworks, and sustainability landscape to assess macro-level market feasibility.</div></div>
+          <div class="psec-card psec-2"><div class="psec-icon">🎯</div><div class="psec-title">Target Consumer Analysis</div><div class="psec-desc">Identified three key micro-segments: urban young professionals (18–35), university students, and fitness-conscious consumers. Mapped psychographic drivers — aspiration balanced with value consciousness.</div></div>
+          <div class="psec-card psec-3"><div class="psec-icon">👟</div><div class="psec-title">Product Strategy</div><div class="psec-desc">Recommended three core product lines — Go Walk, Skech-Air, and Relaxed Fit — with glocalized colorways inspired by Nigerian culture. Emphasised Memory Foam technology as the key differentiator.</div></div>
+          <div class="psec-card psec-1"><div class="psec-icon">💰</div><div class="psec-title">Pricing Strategy</div><div class="psec-desc">Designed a tiered, value-based pricing model: entry ₦25,000–₦45,000 (~$18–$32 USD) and premium ₦55,000–₦80,000 (~$40–$58 USD), positioned between mass-market local brands and premium globals.</div></div>
+          <div class="psec-card psec-2"><div class="psec-icon">🚚</div><div class="psec-title">Distribution Strategy</div><div class="psec-desc">Proposed a 3-phase omnichannel model: Phase 1 D2C via Jumia/Konga + flagship store in Victoria Island Lagos; Phase 2 retail partnerships; Phase 3 national rollout with regional distribution centres.</div></div>
+          <div class="psec-card psec-3"><div class="psec-icon">📣</div><div class="psec-title">Promotion & Digital Marketing</div><div class="psec-desc">Budget allocation: 40% influencer marketing (Instagram/TikTok), 35% targeted Meta & Google Ads, 25% experiential PR — campus activations, pop-ups, and Nigerian sports/music festival partnerships.</div></div>
+          <div class="psec-card psec-1"><div class="psec-icon">🏆</div><div class="psec-title">Positioning Strategy</div><div class="psec-desc">"Global comfort innovation at an accessible price" — three brand pillars: Comfort Leadership, Accessible Premium, and Lifestyle Versatility. Occupying the under-served mid-premium segment gap.</div></div>
+          <div class="psec-card psec-2"><div class="psec-icon">📊</div><div class="psec-title">KPIs & Performance</div><div class="psec-desc">Defined SMART KPIs across marketing (CAC, conversion, brand awareness), and operational (NPS, inventory turnover, store performance) dimensions with quarterly review cycles.</div></div>
+        </div>
+      </div>
+
+      <!-- PROJECT 2 DETAIL VIEW -->
+      <div id="p2" class="project-detail" style="display:none;">
+        <button class="back-btn" onclick="closeProject()">← Back to Projects</button>
+
+        <div class="proj-hero">
+          <div class="proj-hero-left">
+            <div class="proj-badge" style="background:rgba(123,232,216,0.1);border-color:rgba(123,232,216,0.25);color:var(--accent3);">📋 Corporate Finance & Risk Management · 2025</div>
+            <div class="proj-title">Saudi Aramco: Mergers, Risk Management & Portfolio Diversification</div>
+            <div class="proj-subtitle" style="color:var(--accent2);">Corporate finance analysis of the world's largest integrated energy company</div>
+            <div class="proj-desc">A comprehensive corporate finance case study examining Saudi Aramco's strategic evolution through three key dimensions: mergers and acquisitions, risk management frameworks, and portfolio diversification — analysed in the context of Saudi Vision 2030 and modern financial theory.</div>
+            <div class="proj-meta-row">
+              <div class="proj-meta-item"><span class="pm-icon">🏫</span><div><div class="pm-label">Institution</div><div class="pm-val">International Institute in Geneva</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">👨‍🏫</span><div><div class="pm-label">Instructor</div><div class="pm-val">Dr. Nawal Tarazi</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">📚</span><div><div class="pm-label">Module</div><div class="pm-val">FIN 645 Corporate Finance & Risk Mgmt</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">🎓</span><div><div class="pm-label">Programme</div><div class="pm-val">Masters in International Management</div></div></div>
+            </div>
+            <div class="proj-tags-row">
+              <span class="ptag pt2">Corporate Finance</span><span class="ptag pt1">M&A Strategy</span>
+              <span class="ptag pt3">Risk Management</span><span class="ptag pt2">Portfolio Theory</span>
+              <span class="ptag pt1">CAPM & MPT</span><span class="ptag pt3">Saudi Vision 2030</span>
+              <span class="ptag pt2">Energy Sector</span><span class="ptag pt1">Value at Risk (VaR)</span>
+            </div>
+          </div>
+          <div class="proj-hero-right">
+            <div class="proj-files">
+              <div class="proj-files-title">📁 Project Files</div>
+              <a class="proj-file-btn pf1" href="https://docs.google.com/presentation/d/1a65M9S6u9u6AYoTyaSK7Or55iEVcD3Zt/edit?usp=share_link&ouid=100996656272797141997&rtpof=true&sd=true" target="_blank">
+                <div class="pf-icon">🎯</div><div class="pf-text"><div class="pf-name">View Presentation</div><div class="pf-type">PowerPoint · Google Slides</div></div><div class="pf-arrow">→</div>
+              </a>
+              <a class="proj-file-btn pf2" href="https://drive.google.com/file/d/1-mEbGkNiUxvaYMrgciqYMeLNlgFg7SK-/view?usp=share_link" target="_blank">
+                <div class="pf-icon">📄</div><div class="pf-text"><div class="pf-name">Read Full Report</div><div class="pf-type">PDF · Corporate Finance Report</div></div><div class="pf-arrow">→</div>
+              </a>
+              <div class="proj-file-note">🛢️ 12-page report covering Aramco's M&A strategy, risk frameworks (VaR, CAPM), portfolio diversification theory, and Vision 2030 alignment.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="proj-sections">
+          <div class="psec-card psec-2"><div class="psec-icon">🤝</div><div class="psec-title">Mergers & Acquisitions</div><div class="psec-desc">Analysed Aramco's landmark deals: $69.1B SABIC acquisition, Valvoline Global Products ($2.65B), Rongsheng Petrochemical stake ($3.4B), and Motiva Enterprises — applying synergy, diversification, and market power theory.</div></div>
+          <div class="psec-card psec-3"><div class="psec-icon">⚠️</div><div class="psec-title">Risk Management Framework</div><div class="psec-desc">Applied financial institution risk frameworks to Aramco: market risk (oil price volatility), credit risk (counterparty exposure), liquidity risk (capital demands), and operational risk (cyberattacks, geopolitical disruptions).</div></div>
+          <div class="psec-card psec-1"><div class="psec-icon">📐</div><div class="psec-title">Value at Risk (VaR)</div><div class="psec-desc">Examined how Aramco applies VaR, stress testing, and scenario analysis to quantify exposure to commodity price swings and extreme market events.</div></div>
+          <div class="psec-card psec-2"><div class="psec-icon">📈</div><div class="psec-title">Portfolio Diversification & MPT</div><div class="psec-desc">Applied Markowitz's Modern Portfolio Theory and CAPM to Aramco's corporate asset mix — upstream, downstream, petrochemicals, and renewables — demonstrating how diversification optimises risk-return balance.</div></div>
+          <div class="psec-card psec-3"><div class="psec-icon">🌍</div><div class="psec-title">Geographic Diversification</div><div class="psec-desc">Evaluated Aramco's geographic spread across Asia (China, South Korea), North America (Motiva Enterprises), and the Middle East — reducing regional concentration risk while securing long-term demand.</div></div>
+          <div class="psec-card psec-1"><div class="psec-icon">🇸🇦</div><div class="psec-title">Vision 2030 Alignment</div><div class="psec-desc">Assessed how Aramco's M&A, diversification, sustainability investments (hydrogen, carbon capture), and IPO strategy directly support Saudi Vision 2030's goals of economic diversification and global integration.</div></div>
+          <div class="psec-card psec-2"><div class="psec-icon">♻️</div><div class="psec-title">Energy Transition Strategy</div><div class="psec-desc">Analysed Aramco's forward-looking investments in carbon capture, hydrogen energy, and low-carbon technologies as hedges against declining fossil fuel demand and evolving global environmental regulations.</div></div>
+          <div class="psec-card psec-3"><div class="psec-icon">🏛️</div><div class="psec-title">Corporate Governance & IPO</div><div class="psec-desc">Examined how Aramco's 2019 IPO — one of the largest in history — increased transparency, enhanced governance, attracted international investors, and strengthened Saudi Arabia's global economic position.</div></div>
+        </div>
+      </div>
+
+      <!-- PROJECT 3 DETAIL VIEW -->
+      <div id="p3" class="project-detail" style="display:none;">
+        <button class="back-btn" onclick="closeProject()">← Back to Projects</button>
+
+        <div class="proj-hero">
+          <div class="proj-hero-left">
+            <div class="proj-badge" style="background:rgba(111,211,153,0.1);border-color:rgba(111,211,153,0.25);color:var(--accent5);">📋 Management · MGT 620 · 2025</div>
+            <div class="proj-title">Sustainability Challenges at Tata Group</div>
+            <div class="proj-subtitle" style="color:var(--accent5);">Balancing rapid industrial growth with environmental & social responsibility</div>
+            <div class="proj-desc">A comprehensive sustainability review of Tata Group — one of the world's most influential conglomerates — examining how it manages ESG pressures across steel, automotive, IT, energy, consumer, and hospitality sectors. Includes external STEEPLE analysis, internal McKinsey 7S review, gap analysis using the 3Ps model, six improvement recommendations, and a phased change management strategy.</div>
+            <div class="proj-meta-row">
+              <div class="proj-meta-item"><span class="pm-icon">🏫</span><div><div class="pm-label">Institution</div><div class="pm-val">International Institute in Geneva</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">👨‍🏫</span><div><div class="pm-label">Instructors</div><div class="pm-val">Mr Pierre Yves Benain / Dr. Yazid Debbich</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">📚</span><div><div class="pm-label">Module</div><div class="pm-val">MGT 620 Final Report</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">🎓</span><div><div class="pm-label">Programme</div><div class="pm-val">Masters in International Management</div></div></div>
+            </div>
+            <div class="proj-tags-row">
+              <span class="ptag pt2">ESG Strategy</span>
+              <span class="ptag pt1">STEEPLE Framework</span>
+              <span class="ptag pt3">McKinsey 7S</span>
+              <span class="ptag pt2">3Ps Sustainability</span>
+              <span class="ptag pt1">Change Management</span>
+              <span class="ptag pt3">Net-Zero Transition</span>
+              <span class="ptag pt2">Supply Chain ESG</span>
+              <span class="ptag pt1">Lewin & Kotter Models</span>
+            </div>
+          </div>
+          <div class="proj-hero-right">
+            <div class="proj-files">
+              <div class="proj-files-title">📁 Project Files</div>
+              <a class="proj-file-btn" href="https://docs.google.com/presentation/d/1Yoa14EOt5lzJZ7uA3MOEvvZbubV36VRr/edit?usp=share_link&ouid=100996656272797141997&rtpof=true&sd=true" target="_blank" style="background:rgba(111,211,153,0.06);border:1.5px solid var(--border);">
+                <div class="pf-icon">🎯</div><div class="pf-text"><div class="pf-name">View Presentation</div><div class="pf-type">PowerPoint · Google Slides</div></div><div class="pf-arrow">→</div>
+              </a>
+              <a class="proj-file-btn pf2" href="https://drive.google.com/file/d/1gi3k5J-2HW4pDXzx3wu91_AOgKRafWPY/view?usp=share_link" target="_blank">
+                <div class="pf-icon">📄</div><div class="pf-text"><div class="pf-name">Read Full Report</div><div class="pf-type">PDF · MGT 620 Final Report</div></div><div class="pf-arrow">→</div>
+              </a>
+              <a class="proj-file-btn" href="https://tata-sustain-viz--DEEKSHITHREDDY7.replit.app" target="_blank" style="background:rgba(196,181,253,0.06);border:1.5px solid var(--border);">
+                <div class="pf-icon">🌐</div><div class="pf-text"><div class="pf-name">Live Data Visualisation</div><div class="pf-type">Interactive Web App · Replit</div></div><div class="pf-arrow">→</div>
+              </a>
+              <div class="proj-file-note">🌿 29-page report covering external & internal context, sustainability gap analysis, 6 improvement recommendations, and a 3-phase change management plan for Tata Group.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="proj-sections">
+          <div class="psec-card psec-2"><div class="psec-icon">🔭</div><div class="psec-title">External Context (STEEPLE)</div><div class="psec-desc">Analysed Tata's macro-environment across social, technological, economic, environmental, political, legal, and ethical dimensions — mapping high-pressure areas including climate risk, regulation, technology disruption, and stakeholder expectations.</div></div>
+          <div class="psec-card psec-3"><div class="psec-icon">🏗️</div><div class="psec-title">Internal Context (McKinsey 7S)</div><div class="psec-desc">Evaluated Tata's governance, culture, capabilities, operations, supply chain, and ESG maturity using the McKinsey 7S framework — identifying strengths (trusted brand, ethical culture) and gaps (decentralised ESG execution).</div></div>
+          <div class="psec-card psec-1"><div class="psec-icon">📊</div><div class="psec-title">Sustainability Gap Analysis (3Ps)</div><div class="psec-desc">Identified key gaps across Profit (legacy sector transformation), Planet (decarbonisation speed, circular economy), and People (workforce consistency, supply chain labour standards, diversity & inclusion).</div></div>
+          <div class="psec-card psec-2"><div class="psec-icon">🌡️</div><div class="psec-title">Environmental Gaps</div><div class="psec-desc">Assessed carbon intensity across Tata Steel, Tata Motors, Tata Power, and aviation — highlighting the urgency of a group-wide net-zero framework, science-based targets, and transparent Scope 1, 2, and 3 reporting.</div></div>
+          <div class="psec-card psec-3"><div class="psec-icon">👥</div><div class="psec-title">Social Sustainability</div><div class="psec-desc">Analysed workforce wellbeing, health & safety, diversity & inclusion, supply chain labour standards, and customer responsibility — recommending consistent minimum standards across 1M+ employees globally.</div></div>
+          <div class="psec-card psec-1"><div class="psec-icon">💡</div><div class="psec-title">6 Improvement Recommendations</div><div class="psec-desc">Proposed prioritised actions: group-wide net-zero framework, ESG-linked executive incentives, responsible supply chain programme, people & culture transformation, circular economy acceleration, and integrated ESG data platform.</div></div>
+          <div class="psec-card psec-2"><div class="psec-icon">🔄</div><div class="psec-title">Change Management Strategy</div><div class="psec-desc">Designed a 3-phase change plan (0–12 months governance → 1–3 years execution → 3–5 years transformation) using Lewin's Unfreeze-Change-Refreeze model and Kotter's 8-step framework.</div></div>
+          <div class="psec-card psec-3"><div class="psec-icon">📱</div><div class="psec-title">Interactive Data Visualisation</div><div class="psec-desc">Built a live interactive web app on Replit visualising Tata Group's sustainability data, ESG metrics, and strategic recommendations — making the analysis accessible beyond the written report.</div></div>
+        </div>
+      </div>
+
+      <!-- PROJECT 4 DETAIL VIEW -->
+      <div id="p4" class="project-detail" style="display:none;">
+        <button class="back-btn" onclick="closeProject()">← Back to Projects</button>
+
+        <div class="proj-hero">
+          <div class="proj-hero-left">
+            <div class="proj-badge" style="background:rgba(196,181,253,0.1);border-color:rgba(196,181,253,0.25);color:var(--accent4);">🤖 Entrepreneurship · Business Plan · May 2026</div>
+            <div class="proj-title">SmartShop AI — Empowering Small Shop Owners</div>
+            <div class="proj-subtitle" style="color:var(--accent4);">AI-powered all-in-one platform for micro-entrepreneurs in India · Live App Built</div>
+            <div class="proj-desc">SmartShop AI is an AI-powered, mobile-first business platform designed to help small shop owners in India automate sales tracking, inventory management, financial visibility, and customer engagement — replacing manual records with intelligent digital tools. The project includes a full business plan, financial model, pitch deck, and two live working web applications.</div>
+            <div class="proj-meta-row">
+              <div class="proj-meta-item"><span class="pm-icon">🏫</span><div><div class="pm-label">Institution</div><div class="pm-val">International Institute in Geneva</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">👨‍🏫</span><div><div class="pm-label">Instructor</div><div class="pm-val">Vincent Ducret</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">👥</span><div><div class="pm-label">Team</div><div class="pm-val">Deekshith, Boris, Rassul</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">🎓</span><div><div class="pm-label">Programme</div><div class="pm-val">Masters in International Management</div></div></div>
+            </div>
+            <div class="proj-tags-row">
+              <span class="ptag pt4">AI / Machine Learning</span>
+              <span class="ptag pt1">SaaS Business Model</span>
+              <span class="ptag pt3">Freemium Pricing</span>
+              <span class="ptag pt4">Porter's Five Forces</span>
+              <span class="ptag pt2">Mobile-First Design</span>
+              <span class="ptag pt1">Indian SME Market</span>
+              <span class="ptag pt3">Customer Validation</span>
+              <span class="ptag pt4">Live Web App</span>
+            </div>
+          </div>
+          <div class="proj-hero-right">
+            <div class="proj-files">
+              <div class="proj-files-title">📁 Project Files & Live Apps</div>
+
+              <a class="proj-file-btn" href="https://smart-shop-aura.base44.app" target="_blank" style="background:rgba(196,181,253,0.08);border:1.5px solid rgba(196,181,253,0.25);">
+                <div class="pf-icon">🚀</div><div class="pf-text"><div class="pf-name">SmartShop AI — Live App</div><div class="pf-type">Web App · base44.app</div></div><div class="pf-arrow" style="color:var(--accent4);">→</div>
+              </a>
+
+              <a class="proj-file-btn" href="https://kinetic-flow-ledger.base44.app" target="_blank" style="background:rgba(196,181,253,0.06);border:1.5px solid rgba(196,181,253,0.2);">
+                <div class="pf-icon">📊</div><div class="pf-text"><div class="pf-name">Kinetic Flow Ledger — Live App</div><div class="pf-type">Finance Tracker · base44.app</div></div><div class="pf-arrow" style="color:var(--accent4);">→</div>
+              </a>
+
+              <a class="proj-file-btn pf1" href="https://docs.google.com/presentation/d/1ecfdoa9TZZZPXX5vSmxdacAPhLeUi2oz/edit?usp=share_link&ouid=100996656272797141997&rtpof=true&sd=true" target="_blank">
+                <div class="pf-icon">🎯</div><div class="pf-text"><div class="pf-name">View Pitch Deck</div><div class="pf-type">PowerPoint · Google Slides</div></div><div class="pf-arrow">→</div>
+              </a>
+
+              <a class="proj-file-btn pf2" href="https://docs.google.com/document/d/1VJLpNJTnTT1JL2TNb4zwq8z6OwN8VeQn/edit?usp=share_link&ouid=100996656272797141997&rtpof=true&sd=true" target="_blank">
+                <div class="pf-icon">📄</div><div class="pf-text"><div class="pf-name">Read Business Plan</div><div class="pf-type">Word Doc · Full Report</div></div><div class="pf-arrow">→</div>
+              </a>
+
+              <a class="proj-file-btn pf3" href="https://docs.google.com/spreadsheets/d/1T7aWkUoOK_U_ajCS1RyMuCTvt-lJY19a/edit?usp=share_link&ouid=100996656272797141997&rtpof=true&sd=true" target="_blank">
+                <div class="pf-icon">📊</div><div class="pf-text"><div class="pf-name">View Financial Model</div><div class="pf-type">Excel · Google Sheets</div></div><div class="pf-arrow">→</div>
+              </a>
+
+              <div class="proj-file-note">🤖 Fully functional AI-powered web apps + complete business plan covering market analysis, SaaS model, Porter's 5 Forces, customer validation, and financial projections.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="proj-sections">
+          <div class="psec-card psec-1"><div class="psec-icon">🛒</div><div class="psec-title">Problem & Market Gap</div><div class="psec-desc">Identified that small Indian shop owners manage operations alone using paper records, with no affordable integrated digital solution. Market paradox: high latent demand meets low adoption due to cost, complexity, and trust barriers.</div></div>
+          <div class="psec-card psec-2"><div class="psec-icon">🏪</div><div class="psec-title">Product: Core Platform</div><div class="psec-desc">Built four integrated modules: sales & inventory tracking, financial management dashboards, customer engagement & loyalty programs, and AI-driven demand forecasting — all in a mobile-first interface.</div></div>
+          <div class="psec-card psec-3"><div class="psec-icon">🔍</div><div class="psec-title">Market Analysis (Porter's 5 Forces)</div><div class="psec-desc">Analysed competitive landscape: high rivalry in raw numbers but few competitors solve the integrated small-retail use case. The dominant substitute is manual record-keeping — overcoming that inertia is the core challenge.</div></div>
+          <div class="psec-card psec-1"><div class="psec-icon">💰</div><div class="psec-title">SaaS Business Model</div><div class="psec-desc">Freemium entry tier removes adoption friction; premium tiers unlock AI insights, advanced analytics, and richer customer engagement. Low marginal cost per user creates operating leverage as the base scales.</div></div>
+          <div class="psec-card psec-2"><div class="psec-icon">✅</div><div class="psec-title">Customer Validation</div><div class="psec-desc">Conducted surveys and in-person interviews with real shop owners. Tested prototypes before writing code. Four riskiest assumptions validated: willingness to go digital, ease of learning, trust in automation, willingness to pay.</div></div>
+          <div class="psec-card psec-3"><div class="psec-icon">🗺️</div><div class="psec-title">4-Phase Roadmap</div><div class="psec-desc">Phase 1: Foundation (sales, expense, inventory). Phase 2: Customer engagement via SMS & WhatsApp. Phase 3: AI-driven insights & personalised recommendations. Phase 4: Scale to wider markets and new segments.</div></div>
+          <div class="psec-card psec-1"><div class="psec-icon">🚀</div><div class="psec-title">Live Apps Built</div><div class="psec-desc">Two fully functional web applications deployed: SmartShop AI (main platform) and Kinetic Flow Ledger (finance tracker) — both live and accessible, demonstrating real product execution beyond theory.</div></div>
+          <div class="psec-card psec-2"><div class="psec-icon">📈</div><div class="psec-title">Financial Projections</div><div class="psec-desc">SaaS model with staged funding approach: seed from angel investors/incubators → VC rounds upon traction. Three investment pillars: large underserved SME market, low marginal cost model, metric-driven path to profitability.</div></div>
+        </div>
+      </div>
+
+      <!-- PROJECT 5 DETAIL VIEW -->
+      <div id="p5" class="project-detail" style="display:none;">
+        <button class="back-btn" onclick="closeProject()">← Back to Projects</button>
+
+        <div class="proj-hero">
+          <div class="proj-hero-left">
+            <div class="proj-badge" style="background:rgba(251,146,60,0.1);border-color:rgba(251,146,60,0.3);color:#fb923c;">📦 Logistics & Project Management · 2026</div>
+            <div class="proj-title">Smart Parcel Locker Network — Launch in India</div>
+            <div class="proj-subtitle" style="color:#fb923c;">KDR Industries · Redefining urban last-mile delivery across Tier-1 cities</div>
+            <div class="proj-desc">A full-scale logistics and project management plan to design, pilot, and launch a Smart Parcel Locker Network across Bangalore, Mumbai, and Delhi. The project applies Hybrid Agile methodology, multi-modal transportation strategy, demand forecasting, supplier evaluation, and a Triple Bottom Line sustainability framework to solve India's last-mile delivery challenge.</div>
+            <div class="proj-meta-row">
+              <div class="proj-meta-item"><span class="pm-icon">🏫</span><div><div class="pm-label">Institution</div><div class="pm-val">International Institute in Geneva</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">🏢</span><div><div class="pm-label">Company</div><div class="pm-val">KDR Industries</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">📚</span><div><div class="pm-label">Module</div><div class="pm-val">Logistics & Project Management</div></div></div>
+              <div class="proj-meta-item"><span class="pm-icon">🎓</span><div><div class="pm-label">Programme</div><div class="pm-val">Masters in International Management</div></div></div>
+            </div>
+            <div class="proj-tags-row">
+              <span class="ptag" style="background:rgba(251,146,60,0.1);color:#fb923c;">Last-Mile Logistics</span>
+              <span class="ptag pt2">Hybrid Agile</span>
+              <span class="ptag pt1">Demand Forecasting</span>
+              <span class="ptag" style="background:rgba(251,146,60,0.1);color:#fb923c;">Supplier Evaluation</span>
+              <span class="ptag pt3">Triple Bottom Line</span>
+              <span class="ptag pt2">Multi-modal Transport</span>
+              <span class="ptag pt1">KPI Framework</span>
+              <span class="ptag" style="background:rgba(251,146,60,0.1);color:#fb923c;">Smart Cities</span>
+            </div>
+          </div>
+          <div class="proj-hero-right">
+            <div class="proj-files">
+              <div class="proj-files-title">📁 Project Files</div>
+
+              <a class="proj-file-btn" href="https://canva.link/ncote3trms6okim" target="_blank" style="background:rgba(251,146,60,0.08);border:1.5px solid rgba(251,146,60,0.3);">
+                <div class="pf-icon">🎨</div>
+                <div class="pf-text">
+                  <div class="pf-name">View Presentation</div>
+                  <div class="pf-type">Canva Slides · KDR Industries</div>
+                </div>
+                <div class="pf-arrow" style="color:#fb923c;">→</div>
+              </a>
+
+              <a class="proj-file-btn pf2" href="https://drive.google.com/file/d/1iX7tJ3gr9i14sY3_uqBgFOwCCSv_MJuA/view?usp=share_link" target="_blank">
+                <div class="pf-icon">📄</div>
+                <div class="pf-text">
+                  <div class="pf-name">Read Full Report</div>
+                  <div class="pf-type">PDF · Logistics & PM Report</div>
+                </div>
+                <div class="pf-arrow">→</div>
+              </a>
+
+              <div class="proj-file-note">📦 20-slide Canva deck + full logistics report covering project lifecycle (Month 1–12), demand forecasting, supplier matrix, transportation strategy, KPIs & sustainability framework for Smart Parcel Locker rollout in India.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="proj-sections">
+          <div class="psec-card psec-1"><div class="psec-icon">🎯</div><div class="psec-title">Project Objective</div><div class="psec-desc">Design, pilot, and launch a Smart Parcel Locker Network in India — reducing failed delivery attempts, lowering last-mile costs, enhancing 24/7 customer convenience, and supporting sustainable logistics practices.</div></div>
+          <div class="psec-card psec-2"><div class="psec-icon">🔄</div><div class="psec-title">Hybrid Agile Methodology</div><div class="psec-desc">Combined Agile and Traditional Project Management: Agile sprints for tech development and iteration, Traditional structured phases (Initiation → Planning → Design → Execution → Monitoring → Closure) across a 12-month timeline.</div></div>
+          <div class="psec-card psec-3"><div class="psec-icon">📊</div><div class="psec-title">Demand Forecasting</div><div class="psec-desc">Bottom-Up Forecasting (lockers installed × compartments × parcels per locker) combined with Time-Series Trend Analysis for gradual customer adoption and e-commerce growth in Tier-1 cities. Forecasted 140,000+ parcels by Month 12.</div></div>
+          <div class="psec-card psec-1"><div class="psec-icon">🏭</div><div class="psec-title">Sourcing & Supplier Strategy</div><div class="psec-desc">Buy strategy adopted with dual-sourcing (primary + contingency supplier). Supplier Evaluation Matrix assessed locker quality, production capacity, financial stability, and R&D capabilities — Supplier C selected as ideal partner.</div></div>
+          <div class="psec-card psec-2"><div class="psec-icon">🚛</div><div class="psec-title">Transportation Strategy</div><div class="psec-desc">Multimodal approach: road & rail for inbound logistics from Bangalore central warehouse; light commercial vehicles for locker deployment; courier-managed fleets for parcel movement. Bangalore chosen as central hub for national coverage.</div></div>
+          <div class="psec-card psec-3"><div class="psec-icon">🌱</div><div class="psec-title">Triple Bottom Line Sustainability</div><div class="psec-desc">Environmental: ≥20% vehicle km reduction, ≥15% CO₂ cut, ≥30% fewer failed deliveries. Social: ≥90% first-attempt success, CSAT ≥4.2/5, <48hr return processing. Economic: ≥20% cost reduction, ≥70% locker utilisation, ≥99% uptime.</div></div>
+          <div class="psec-card psec-1"><div class="psec-icon">📍</div><div class="psec-title">Target Market: 3 Cities</div><div class="psec-desc">Initial rollout across Bangalore (central warehouse), Mumbai, and Delhi NCR — India's highest e-commerce density cities. Apartment complexes, metro stations, offices, and retail stores as primary locker placement locations.</div></div>
+          <div class="psec-card psec-2"><div class="psec-icon">📈</div><div class="psec-title">KPIs Achieved</div><div class="psec-desc">70% avg locker utilisation rate · >95% delivery success rate · 4.7/5 customer satisfaction · ₹20 cost per parcel · Under 2 mins avg pickup time · −10% CO₂ emissions MoM · +15% parcel volume growth MoM.</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── PROJECTS FOLDER NAV ─────────────────────────
+function openProject(id) {
+  document.getElementById('folderView').style.display = 'none';
+  document.getElementById(id).style.display = 'block';
+  gsap.from('#' + id, {opacity:0, y:20, duration:0.4});
+  // scroll to top of page
+  document.getElementById('tab-projects').scrollTop = 0;
+}
+function closeProject() {
+  document.querySelectorAll('.project-detail').forEach(d => d.style.display = 'none');
+  document.getElementById('folderView').style.display = 'block';
+  gsap.from('#folderView', {opacity:0, y:10, duration:0.35});
+}
+
+// ─── LAMP ────────────────────────────────────────
+let lit = false;
+const lampScreen = document.getElementById('lampScreen');
+const lampWrap   = document.getElementById('lampWrap');
+const loginReveal= document.getElementById('loginReveal');
+
+function lightUp() {
+  if (lit) return;
+  lit = true;
+
+  // Pull cord bounce
+  gsap.to('#lampPull', {y:10, duration:0.1, yoyo:true, repeat:5});
+
+  // Turn on lamp visuals
+  lampScreen.setAttribute('data-lit','true');
+  lampWrap.setAttribute('data-lit','true');
+
+  // Warm up background slightly
+  gsap.to(document.body, {backgroundColor:'#12100a', duration:0.7});
+
+  // Slide lamp to left side and shrink
+  gsap.to(lampWrap, {
+    x: -(window.innerWidth / 2 - 110),
+    y: 40,
+    scale: 0.48,
+    duration: 0.7,
+    delay: 0.3,
+    ease: 'power3.inOut',
+    transformOrigin: 'center center'
+  });
+
+  // Fade in the login+creds area
+  setTimeout(() => {
+    loginReveal.classList.add('show');
+    gsap.from('.login-card',  {opacity:0, y:30, duration:0.5, delay:0.05});
+    gsap.from('.cred-card',   {opacity:0, y:20, duration:0.5, delay:0.25});
+  }, 700);
+}
+
+// ─── LOGIN ───────────────────────────────────────
+function doLogin() {
+  const u   = document.getElementById('uIn').value.trim();
+  const p   = document.getElementById('pIn').value.trim();
+  const err = document.getElementById('loginErr');
+
+  if (u === 'Deekshith Reddy Karmuru' && p === 'portfolio') {
+    err.textContent = '';
+    gsap.to(lampScreen, {
+      opacity: 0, duration: 0.5,
+      onComplete: () => { lampScreen.style.display = 'none'; }
+    });
+    const port = document.getElementById('portfolio');
+    port.classList.add('show');
+    gsap.from(port, {opacity:0, y:24, duration:0.6, delay:0.1});
+  } else {
+    err.textContent = '⚠️ Wrong credentials — check the card on the left!';
+    gsap.to('.login-card', {x:-8, duration:0.05, repeat:6, yoyo:true, clearProps:'x'});
+    document.getElementById('pIn').value = '';
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+// ─── TABS ────────────────────────────────────────
+function showTab(name, btn) {
+  document.querySelectorAll('.port-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  gsap.from('#tab-' + name, {opacity:0, y:18, duration:0.38});
+}
+
+// ─── LOGOUT ──────────────────────────────────────
+function logout() {
+  const port = document.getElementById('portfolio');
+  gsap.to(port, {
+    opacity:0, duration:0.4,
+    onComplete: () => {
+      port.classList.remove('show');
+      // reset lamp screen
+      lampScreen.style.display = 'flex';
+      lampScreen.removeAttribute('data-lit');
+      lampWrap.removeAttribute('data-lit');
+      lit = false;
+      gsap.set(lampWrap, {x:0, y:0, scale:1});
+      loginReveal.classList.remove('show');
+      document.getElementById('uIn').value = '';
+      document.getElementById('pIn').value = '';
+      document.getElementById('loginErr').textContent = '';
+      gsap.to(document.body, {backgroundColor:'#0b0d12', duration:0.4});
+      gsap.fromTo(lampScreen, {opacity:0}, {opacity:1, duration:0.4});
+      // reset tabs
+      document.querySelectorAll('.port-page').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-home').classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach((b,i) => {
+        if(i===0) b.classList.add('active'); else b.classList.remove('active');
+      });
+      // reset project folders
+      document.querySelectorAll('.project-detail').forEach(d => d.style.display = 'none');
+      const fv = document.getElementById('folderView');
+      if(fv) fv.style.display = 'block';
+    }
+  });
+}
+</script>
+</body>
+</html>
